@@ -1,0 +1,668 @@
+### Mandate of Syria and Lebanon Scripted Effects ###
+### By Tjscott ###
+
+MSL_update_integration = {
+	clamp_variable = {
+		var = MSL_integration_latakia
+		min = 0
+		max = 100
+	}
+	clamp_variable = {
+		var = MSL_integration_druze
+		min = 0
+		max = 100
+	}
+	clamp_variable = {
+		var = MSL_integration_jazira
+		min = 0
+		max = 100
+	}
+	set_variable = { MSL_integration_total = MSL_integration_latakia }
+	add_to_variable = { MSL_integration_total = MSL_integration_druze }
+	add_to_variable = { MSL_integration_total = MSL_integration_jazira }
+	set_variable = { MSL_regions_stability = 0 }
+	set_variable = { MSL_regions_manpower = 0 }
+	if = {
+		limit = { check_variable = { MSL_integration_latakia > 59 } }
+		add_to_variable = { MSL_regions_stability = 0.02 }
+	}
+	else_if = {
+		limit = { check_variable = { MSL_integration_latakia < 30 } }
+		add_to_variable = { MSL_regions_stability = -0.02 }
+		add_to_variable = { MSL_regions_manpower = 0.03 }
+	}
+	if = {
+		limit = { check_variable = { MSL_integration_druze > 59 } }
+		add_to_variable = { MSL_regions_stability = 0.02 }
+	}
+	else_if = {
+		limit = { check_variable = { MSL_integration_druze < 30 } }
+		add_to_variable = { MSL_regions_stability = -0.02 }
+		add_to_variable = { MSL_regions_manpower = 0.03 }
+	}
+	if = {
+		limit = { check_variable = { MSL_integration_jazira > 59 } }
+		add_to_variable = { MSL_regions_stability = 0.02 }
+	}
+	else_if = {
+		limit = { check_variable = { MSL_integration_jazira < 30 } }
+		add_to_variable = { MSL_regions_stability = -0.02 }
+		add_to_variable = { MSL_regions_manpower = 0.03 }
+	}
+}
+
+MSL_upgrade_divide_and_rule = {
+	if = {
+		limit = { has_idea = MSL_divide_and_rule_3 }
+		swap_ideas = {
+			remove_idea = MSL_divide_and_rule_3
+			add_idea = MSL_divide_and_rule_4
+		}
+	}
+	else_if = {
+		limit = { has_idea = MSL_divide_and_rule_2 }
+		swap_ideas = {
+			remove_idea = MSL_divide_and_rule_2
+			add_idea = MSL_divide_and_rule_3
+		}
+	}
+	else_if = {
+		limit = { has_idea = MSL_divide_and_rule_1 }
+		swap_ideas = {
+			remove_idea = MSL_divide_and_rule_1
+			add_idea = MSL_divide_and_rule_2
+		}
+	}
+	else = {
+		add_ideas = MSL_divide_and_rule_1
+	}
+}
+
+# Gives Syria the Syrian states MSL still owns
+MSL_release_syria = {
+	if = {
+		limit = { is_subject = yes }
+		overlord = { save_event_target_as = MSL_overlord }
+	}
+	if = {
+		limit = { owns_state = 554 }
+		SYR = { transfer_state = 554 }
+	}
+	if = {
+		limit = { owns_state = 677 }
+		SYR = { transfer_state = 677 }
+	}
+	if = {
+		limit = { owns_state = 680 }
+		SYR = { transfer_state = 680 }
+	}
+	if = {
+		limit = { owns_state = 799 }
+		SYR = { transfer_state = 799 }
+	}
+	SYR = {
+		set_capital = { state = 554 }
+		inherit_technology = MSL
+		MSL_inherit_from_mandate = yes
+		load_oob = SYR_1936
+		add_equipment_to_stockpile = {
+			type = infantry_equipment_1
+			amount = 1000
+		}
+	}
+	if = {
+		limit = { has_event_target = MSL_overlord }
+		event_target:MSL_overlord = {
+			give_guarantee = SYR
+			add_opinion_modifier = {
+				target = SYR
+				modifier = MSL_treaty_partner
+			}
+		}
+		SYR = {
+			add_opinion_modifier = {
+				target = event_target:MSL_overlord
+				modifier = MSL_treaty_partner
+			}
+		}
+	}
+}
+
+# Gives Lebanon state 553, or Syria if Lebanon stays in a united Syria
+MSL_release_lebanon = {
+	if = {
+		limit = { is_subject = yes }
+		overlord = { save_event_target_as = MSL_overlord }
+	}
+	if = {
+		limit = { owns_state = 553 }
+		if = {
+			limit = { has_country_flag = MSL_one_syrian_nation }
+			SYR = {
+				transfer_state = 553
+				add_ideas = MSL_maronite_unrest
+			}
+		}
+		else = {
+			LEB = {
+				transfer_state = 553
+				set_capital = { state = 553 }
+				inherit_technology = MSL
+				MSL_inherit_from_mandate = yes
+				load_oob = LEB_1936
+				add_equipment_to_stockpile = {
+					type = infantry_equipment_1
+					amount = 500
+				}
+			}
+			if = {
+				limit = { has_country_flag = MSL_national_pact }
+				LEB = { add_ideas = MSL_national_pact_idea }
+			}
+			if = {
+				limit = { has_event_target = MSL_overlord }
+				event_target:MSL_overlord = {
+					give_guarantee = LEB
+					add_opinion_modifier = {
+						target = LEB
+						modifier = MSL_treaty_partner
+					}
+				}
+				LEB = {
+					add_opinion_modifier = {
+						target = event_target:MSL_overlord
+						modifier = MSL_treaty_partner
+					}
+				}
+			}
+		}
+	}
+}
+
+MSL_revolt_effect = {
+	set_country_flag = MSL_revolt_happened
+	SYR = {
+		transfer_state = 554
+		transfer_state = 680
+		set_capital = { state = 554 }
+		set_province_controller = 1072
+		set_province_controller = 7671
+		hidden_effect = {
+			inherit_technology = MSL
+			load_oob = SYR_revolt
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = 2500
+			}
+		}
+		add_ideas = MSL_the_syrian_revolt
+		declare_war_on = {
+			target = MSL
+			type = annex_everything
+		}
+	}
+	if = {
+		limit = {
+			is_subject = yes
+		}
+		overlord = {
+			add_to_war = {
+				targeted_alliance = ROOT
+				enemy = SYR
+				hostility_reason = asked_to_join
+			}
+		}
+	}
+	add_power_balance_value = {
+		id = MSL_power_balance
+		value = 0.5
+		tooltip_side = MSL_commission_side
+	}
+}
+
+### Joint branch rewards ###
+
+MSLFRA_the_levant_partnership_reward = {
+	if = {
+		limit = { original_tag = FRA }
+		add_political_power = 50
+	}
+	else_if = {
+		limit = { original_tag = MSL }
+		add_political_power = 25
+		add_stability = 0.05
+	}
+}
+
+MSLFRA_banque_de_syrie_reward = {
+	if = {
+		limit = { original_tag = FRA }
+		add_political_power = 50
+	}
+	else_if = {
+		limit = { original_tag = MSL }
+		add_ideas = MSL_levant_economy_1
+	}
+}
+
+MSLFRA_the_common_interests_reward = {
+	if = {
+		limit = { original_tag = FRA }
+		add_political_power = 50
+	}
+	else_if = {
+		limit = { original_tag = MSL }
+		if = {
+			limit = { has_idea = MSL_levant_economy_1 }
+			swap_ideas = {
+				remove_idea = MSL_levant_economy_1
+				add_idea = MSL_levant_economy_2
+			}
+		}
+		else = {
+			add_ideas = MSL_levant_economy_2
+		}
+	}
+}
+
+MSLFRA_the_dhp_railway_reward = {
+	if = {
+		limit = { original_tag = FRA }
+		add_political_power = 25
+	}
+	else_if = {
+		limit = { original_tag = MSL }
+		553 = {
+			add_building_construction = {
+				type = infrastructure
+				level = 1
+				instant_build = yes
+			}
+		}
+		554 = {
+			add_building_construction = {
+				type = infrastructure
+				level = 1
+				instant_build = yes
+			}
+		}
+		677 = {
+			add_building_construction = {
+				type = infrastructure
+				level = 1
+				instant_build = yes
+			}
+		}
+	}
+}
+
+MSLFRA_the_kirkuk_tripoli_pipeline_reward = {
+	if = {
+		limit = { original_tag = FRA }
+		add_fuel = 10000
+	}
+	else_if = {
+		limit = { original_tag = MSL }
+		553 = {
+			add_building_construction = {
+				type = fuel_silo
+				level = 1
+				instant_build = yes
+			}
+			add_building_construction = {
+				type = infrastructure
+				level = 1
+				instant_build = yes
+			}
+		}
+	}
+}
+
+MSLFRA_the_tripoli_refinery_reward = {
+	if = {
+		limit = { original_tag = FRA }
+		add_fuel = 10000
+	}
+	else_if = {
+		limit = { original_tag = MSL }
+		553 = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = {
+				type = synthetic_refinery
+				level = 1
+				instant_build = yes
+			}
+		}
+	}
+}
+
+MSLFRA_joint_staff_in_beirut_reward = {
+	if = {
+		limit = { original_tag = FRA }
+		army_experience = 10
+	}
+	else_if = {
+		limit = { original_tag = MSL }
+		army_experience = 10
+	}
+}
+
+MSLFRA_train_the_troupes_speciales_reward = {
+	if = {
+		limit = { original_tag = FRA }
+		army_experience = 5
+	}
+	else_if = {
+		limit = { original_tag = MSL }
+		army_experience = 5
+		MSL_upgrade_troupes_speciales = yes
+	}
+}
+
+MSLFRA_mezzeh_airfield_reward = {
+	if = {
+		limit = { original_tag = FRA }
+		air_experience = 10
+	}
+	else_if = {
+		limit = { original_tag = MSL }
+		air_experience = 10
+		554 = {
+			add_building_construction = {
+				type = air_base
+				level = 2
+				instant_build = yes
+			}
+		}
+	}
+}
+
+MSLFRA_eastern_mediterranean_squadron_reward = {
+	if = {
+		limit = { original_tag = FRA }
+		navy_experience = 15
+	}
+	else_if = {
+		limit = { original_tag = MSL }
+		navy_experience = 5
+		553 = {
+			add_building_construction = {
+				type = naval_base
+				level = 2
+				province = 792
+				instant_build = yes
+			}
+		}
+	}
+}
+
+MSLFRA_the_twenty_five_year_alliance_reward = {
+	if = {
+		limit = { original_tag = FRA }
+		add_stability = 0.02
+		set_global_flag = MSLFRA_alliance
+		custom_effect_tooltip = MSLFRA_alliance_tt
+	}
+	else_if = {
+		limit = { original_tag = MSL }
+		add_stability = 0.03
+		custom_effect_tooltip = MSLFRA_alliance_tt
+	}
+}
+
+MSLFRA_a_pillar_of_the_empire_reward = {
+	if = {
+		limit = { original_tag = FRA }
+		add_manpower = 10000
+		add_political_power = 50
+	}
+	else_if = {
+		limit = { original_tag = MSL }
+		add_stability = 0.05
+		554 = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = {
+				type = industrial_complex
+				level = 1
+				instant_build = yes
+			}
+		}
+	}
+}
+
+### Troupes Speciales ###
+
+MSL_upgrade_troupes_speciales = {
+	if = {
+		limit = { has_idea = MSL_troupes_speciales_3 }
+		swap_ideas = {
+			remove_idea = MSL_troupes_speciales_3
+			add_idea = MSL_troupes_speciales_4
+		}
+	}
+	else_if = {
+		limit = { has_idea = MSL_troupes_speciales_2 }
+		swap_ideas = {
+			remove_idea = MSL_troupes_speciales_2
+			add_idea = MSL_troupes_speciales_3
+		}
+	}
+	else_if = {
+		limit = { has_idea = MSL_troupes_speciales_1 }
+		swap_ideas = {
+			remove_idea = MSL_troupes_speciales_1
+			add_idea = MSL_troupes_speciales_2
+		}
+	}
+	else_if = {
+		limit = {
+			NOT = { has_idea = MSL_troupes_speciales_4 }
+		}
+		add_ideas = MSL_troupes_speciales_1
+	}
+}
+
+# Passes the mandate's army, economy and alliance on to a successor state, run in the successor's scope
+MSL_inherit_from_mandate = {
+	if = {
+		limit = { MSL = { has_idea = MSL_troupes_speciales_4 } }
+		add_ideas = MSL_troupes_speciales_4
+	}
+	else_if = {
+		limit = { MSL = { has_idea = MSL_troupes_speciales_3 } }
+		add_ideas = MSL_troupes_speciales_3
+	}
+	else_if = {
+		limit = { MSL = { has_idea = MSL_troupes_speciales_2 } }
+		add_ideas = MSL_troupes_speciales_2
+	}
+	else_if = {
+		limit = { MSL = { has_idea = MSL_troupes_speciales_1 } }
+		add_ideas = MSL_troupes_speciales_1
+	}
+	if = {
+		limit = { MSL = { has_idea = MSL_levant_economy_2 } }
+		add_ideas = MSL_levant_economy_2
+	}
+	else_if = {
+		limit = { MSL = { has_idea = MSL_levant_economy_1 } }
+		add_ideas = MSL_levant_economy_1
+	}
+	if = {
+		limit = { MSL = { has_completed_focus = MSL_a_national_army } }
+		army_experience = 25
+		add_equipment_to_stockpile = {
+			type = infantry_equipment_1
+			amount = 1000
+		}
+	}
+	if = {
+		limit = {
+			has_global_flag = MSLFRA_alliance
+			FRA = { exists = yes }
+		}
+		if = {
+			limit = {
+				FRA = { is_faction_leader = yes }
+			}
+			FRA = { add_to_faction = PREV }
+		}
+		else = {
+			give_military_access = FRA
+			FRA = { give_military_access = PREV }
+		}
+	}
+}
+
+### The Levant at war ###
+
+MSL_find_vichy = {
+	random_country = {
+		limit = {
+			exists = yes
+			is_vichy_france = yes
+		}
+		save_event_target_as = MSL_vichy_overlord
+	}
+}
+
+# States held by other countries go to them, as vanilla does when Syria and Lebanon change sides
+MSL_hand_over_occupied_states = {
+	every_owned_state = {
+		limit = {
+			NOT = { is_controlled_by = ROOT }
+		}
+		controller = {
+			transfer_state = PREV
+		}
+	}
+}
+
+MSL_join_vichy = {
+	MSL_find_vichy = yes
+	if = {
+		limit = { has_event_target = MSL_vichy_overlord }
+		MSL_hand_over_occupied_states = yes
+		if = {
+			limit = { is_subject = yes }
+			overlord = { end_puppet = ROOT }
+		}
+		event_target:MSL_vichy_overlord = {
+			puppet = {
+				target = ROOT
+				end_wars = yes
+				end_civil_wars = no
+			}
+			set_autonomy = {
+				target = ROOT
+				autonomous_state = autonomy_colony
+			}
+		}
+	}
+	set_politics = {
+		ruling_party = neutrality
+		elections_allowed = no
+	}
+	promote_character = MSL_henri_dentz
+	add_ideas = MSL_vichy_administration
+}
+
+MSL_join_free_france = {
+	if = {
+		limit = {
+			FRA = { exists = yes }
+			NOT = { is_subject_of = FRA }
+		}
+		if = {
+			limit = { is_subject = yes }
+			overlord = { end_puppet = ROOT }
+		}
+		FRA = {
+			puppet = {
+				target = ROOT
+				end_wars = no
+				end_civil_wars = no
+			}
+			set_autonomy = {
+				target = ROOT
+				autonomous_state = autonomy_colony
+			}
+		}
+	}
+	set_country_flag = MSL_free_france
+	clr_country_flag = MSL_vichy
+	if = {
+		limit = { has_idea = MSL_vichy_administration }
+		remove_ideas = MSL_vichy_administration
+	}
+	set_politics = {
+		ruling_party = neutrality
+		elections_allowed = no
+	}
+	promote_character = MSL_georges_catroux
+	if = {
+		limit = {
+			NOT = { has_idea = MSL_free_french_levant }
+		}
+		add_ideas = MSL_free_french_levant
+	}
+}
+
+### AI behavior ###
+
+MSL_set_ai_path = {
+	if = {
+		limit = {
+			has_game_rule = {
+				rule = MSL_ai_behavior
+				option = MSL_HISTORICAL
+			}
+		}
+		set_country_flag = MSL_ai_path_historical
+	}
+	else_if = {
+		limit = {
+			has_game_rule = {
+				rule = MSL_ai_behavior
+				option = MSL_TREATY
+			}
+		}
+		set_country_flag = MSL_ai_path_treaty
+	}
+	else_if = {
+		limit = {
+			has_game_rule = {
+				rule = MSL_ai_behavior
+				option = MSL_COMMISSION
+			}
+		}
+		set_country_flag = MSL_ai_path_commission
+	}
+	else_if = {
+		limit = {
+			has_game_rule = {
+				rule = MSL_ai_behavior
+				option = MSL_REVOLT
+			}
+		}
+		set_country_flag = MSL_ai_path_revolt
+	}
+	else_if = {
+		limit = {
+			has_game_rule = {
+				rule = MSL_ai_behavior
+				option = DEFAULT
+			}
+			is_historical_focus_on = yes
+		}
+		set_country_flag = MSL_ai_path_historical
+	}
+	else = {
+		random_list = {
+			35 = { set_country_flag = MSL_ai_path_historical }
+			30 = { set_country_flag = MSL_ai_path_treaty }
+			20 = { set_country_flag = MSL_ai_path_commission }
+			15 = { set_country_flag = MSL_ai_path_revolt }
+		}
+	}
+}
