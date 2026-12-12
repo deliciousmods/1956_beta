@@ -785,5 +785,7 @@
 		"foreign_intelligence_contacts",
 		"naw_partisan_leader",
 		"intelligence_analyst", -- maybe used only for Dai Li as leader but better put it there
-		"AFG_modernizer" -- has +1 operative in LaR version compared to AFG_modernizer_no_lar
+		"AFG_modernizer", -- has +1 operative in LaR version compared to AFG_modernizer_no_lar
+		"international_revolutionary",
+		"ELS_radio_censor"
 	}
