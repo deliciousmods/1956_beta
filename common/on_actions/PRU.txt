@@ -3,6 +3,47 @@ on_actions = { on_weekly_PRU = {
 			PRU_caudillismo_weekly = yes
 			if = {
 				limit = {
+					tag = PRU is_ai = yes is_historical_focus_on = yes
+					has_focus_tree = r56_peru_electoral_mandates
+					has_country_flag = PRU_unlocked_beingolea
+					NOT = { has_country_flag = PRU_movement_processing }
+					NOT = { has_country_flag = PRU_movement_turnover }
+					NOT = { has_completed_focus = PRU_commit_to_democratic_election }
+					NOT = { has_country_flag = PRU_eliminated_ramirez }
+					has_country_flag = PRU_circle_ramirez
+					has_country_flag = PRU_circle_montagne
+				}
+				if = {
+					limit = {
+						NOT = { has_country_flag = PRU_movement_filled }
+						NOT = { has_country_flag = PRU_circle_beingolea }
+						PRU_can_appoint_beingolea = yes
+						has_political_power > 11
+					}
+					add_political_power = -12
+					PRU_appoint_beingolea_movement = yes
+				}
+				else_if = {
+					limit = {
+						has_country_flag = PRU_circle_beingolea_movement
+						has_political_power > 7
+						check_variable = { PRU_movement_units < 8 }
+						check_variable = { PRU_command_units > 8 }
+						check_variable = { PRU_cabinet_units > 8 }
+						NOT = { has_country_flag = PRU_staff_review_cooldown }
+					}
+					add_political_power = -8
+					PRU_complete_movement_assignment = yes
+					set_country_flag = { flag = PRU_staff_review_cooldown days = 28 }
+				}
+			}
+			if = {
+				limit = { tag = PRU NOT = { has_country_flag = PRU_service_report_schedule_started } }
+				set_country_flag = PRU_service_report_schedule_started
+				set_country_flag = { flag = PRU_service_report_cooldown days = 182 }
+			}
+			if = {
+				limit = {
 					tag = PRU
 					has_power_balance = { id = PRU_army_navy_bop }
 					NOT = { has_country_flag = PRU_unified_command }
@@ -11,7 +52,7 @@ on_actions = { on_weekly_PRU = {
 				}
 				random = {
 					chance = 8
-					set_country_flag = { flag = PRU_service_report_cooldown days = 98 }
+					set_country_flag = { flag = PRU_service_report_cooldown days = 182 }
 					random_list = {
 						1 = {
 							modifier = { factor = 0 has_country_flag = PRU_service_report_450 }
@@ -129,7 +170,7 @@ on_actions = { on_weekly_PRU = {
 	on_daily = {
 		effect = {
 			if = {
-				limit = { has_country_flag = PRU_four_way_belligerent }
+				limit = { has_country_flag = PRU_four_way_belligerent NOT = { has_country_flag = PRU_war_deploying } }
 				if = {
 					limit = { any_enemy_country = { has_country_flag = PRU_four_way_belligerent } }
 					PRU_update_war_capital = yes
@@ -186,11 +227,10 @@ on_actions = { on_weekly_PRU = {
 					has_country_leader = { character = PRU_luis_alberto_flores ruling_only = yes }
 					NOT = { OR = { has_country_flag = PRU_urrista_commission_offered has_completed_focus = PRU_hispanism has_completed_focus = PRU_incaism } }
 				}
-				set_country_flag = PRU_urrista_commission_offered
-				country_event = peru.412
+				PRU_resolve_urrista_commission = yes
 			}
 			if = {
-				limit = { date > 1939.2.18 date < 1939.2.20 tag = PRU has_focus_tree = r56_peru_electoral_mandates has_country_flag = PRU_Benavides_must_continue has_country_leader = { character = PRU_oscar_benavides ruling_only = yes } has_country_flag = PRU_circle_ramirez NOT = { has_country_flag = PRU_palace_conspiracy_reported } }
+				limit = { NOT = { date < 1939.2.19 } date < 1939.2.20 tag = PRU has_focus_tree = r56_peru_electoral_mandates has_country_flag = PRU_Benavides_must_continue has_country_leader = { character = PRU_oscar_benavides ruling_only = yes } has_country_flag = PRU_circle_ramirez NOT = { has_country_flag = PRU_palace_conspiracy_reported } }
 				set_country_flag = PRU_palace_conspiracy_reported
 				country_event = peru.302
 			}
@@ -220,9 +260,16 @@ on_actions = { on_weekly_PRU = {
 				event_target:PRU_war_apra = { if = { limit = { is_ai = yes has_army_size = { size < 1 } } PRU_muster_3_war_columns = yes } }
 				event_target:PRU_war_white = { if = { limit = { is_ai = yes has_army_size = { size < 1 } } PRU_muster_3_war_columns = yes } }
 				event_target:PRU_war_pcp = { if = { limit = { is_ai = yes has_army_size = { size < 1 } } PRU_muster_3_war_columns = yes } }
-				PRU_open_war_fronts = yes
 				set_country_flag = PRU_war_commands_seated
-				PRU_release_war_targets = yes
+				if = {
+					limit = { has_country_flag = PRU_war_deploying }
+					set_country_flag = PRU_fronts_pending
+					country_event = { id = peru.492 hours = 24 }
+				}
+				else = {
+					PRU_open_war_fronts = yes
+					PRU_release_war_targets = yes
+				}
 			}
 			if = {
 				limit = { tag = PRU has_focus_tree = r56_peru_electoral_mandates }
@@ -251,9 +298,40 @@ on_actions = { on_weekly_PRU = {
 				PRU_establish_service_spirits = yes
 			}
 			if = { limit = { has_focus_tree = r56_peru_focus } PRU_historical_calendar_daily = yes }
+			# The electoral tree has its own calendar. Never run the legacy succession here.
+			if = {
+				limit = { tag = PRU has_focus_tree = r56_peru_electoral_mandates has_civil_war = no }
+				if = {
+					limit = { NOT = { date < 1936.10.11 } has_country_flag = PRU_october_ballot_pending }
+					clr_country_flag = PRU_october_ballot_pending
+					country_event = peru.1
+				}
+				if = {
+					limit = { NOT = { date < 1941.7.5 } has_country_flag = PRU_zarumilla_report_pending }
+					clr_country_flag = PRU_zarumilla_report_pending
+					if = {
+						limit = { ECU = { owns_state = 490 } NOT = { has_country_flag = PRU_northern_campaign_reported } }
+						set_country_flag = PRU_northern_campaign_reported
+						country_event = peru.305
+					}
+				}
+				if = {
+					limit = {
+						is_ai = yes is_historical_focus_on = yes NOT = { date < 1948.10.27 }
+						has_completed_focus = PRU_the_memory_of_benavides
+						has_country_flag = PRU_front_presidency
+						has_country_leader = { character = PRU_bustamante_y_rivero_presidente ruling_only = yes }
+						NOT = { has_country_flag = PRU_october_pronouncement }
+						NOT = { has_country_flag = PRU_eliminated_odria }
+						NOT = { has_completed_focus = PRU_revolucion_restauradora }
+					}
+					set_country_flag = PRU_october_pronouncement
+					country_event = peru.309
+				}
+			}
             if = {
                 limit = {
-                    date > 1939.10.21
+                    NOT = { date < 1939.10.22 }
                     has_completed_focus = PRU_revise_electoral_rolls
                     has_completed_focus = PRU_peruvian_military_youth
                     NOT = { has_country_flag = PRU_poll_notice_sent }
@@ -266,7 +344,7 @@ on_actions = { on_weekly_PRU = {
             }
             if = {
                 limit = {
-                    date > 1939.12.7
+                    NOT = { date < 1939.12.8 }
                     has_completed_focus = PRU_call_general_election
                     OR = { has_country_flag = PRU_prado_elected has_country_flag = PRU_quesada_elected }
                     NOT = { has_country_flag = PRU_prado_inauguration_sent }
@@ -277,7 +355,7 @@ on_actions = { on_weekly_PRU = {
             }
             if = {
                 limit = {
-                    date > 1945.6.9
+                    NOT = { date < 1945.6.10 }
                     has_completed_focus = PRU_call_general_election
                     OR = { has_country_flag = PRU_prado_first_term has_country_flag = PRU_quesada_first_term }
                     OR = { has_country_leader = { character = PRU_manuel_prado_ugarteche ruling_only = yes } has_country_leader = { character = PRU_jose_quesada ruling_only = yes } }
@@ -288,7 +366,7 @@ on_actions = { on_weekly_PRU = {
             }
             if = {
                 limit = {
-                    date > 1945.7.27
+                    NOT = { date < 1945.7.28 }
                     has_country_flag = PRU_bustamante_elected
                     OR = { has_country_leader = { character = PRU_manuel_prado_ugarteche ruling_only = yes } has_country_leader = { character = PRU_jose_quesada ruling_only = yes } }
                     NOT = { has_country_flag = PRU_front_inauguration_sent }
@@ -298,7 +376,7 @@ on_actions = { on_weekly_PRU = {
             }
             if = {
                 limit = {
-                    date > 1945.7.27
+                    NOT = { date < 1945.7.28 }
                     has_country_flag = PRU_elected_ureta
                     OR = { has_country_leader = { character = PRU_manuel_prado_ugarteche ruling_only = yes } has_country_leader = { character = PRU_jose_quesada ruling_only = yes } }
                     NOT = { has_country_flag = PRU_front_inauguration_sent }
