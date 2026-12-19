@@ -193,19 +193,18 @@ war_measures = {
 political_actions = {
 	GER_restore_prosperity_for_german_workers = {
 		icon = GFX_decision_gre_paying_ifc_debt
-		allowed = { original_tag = GER }
-
+		allowed = {
+			original_tag = GER
+		}
 		visible = { has_completed_focus = GER_the_revolution_secured}
 		cancel_trigger = {
-			NOT = { has_government = communism}
-			num_of_civilian_factories > 80
-
+			OR = {
+				NOT = { has_government = communism}
+				num_of_civilian_factories > 80
+			}
 		}
 		complete_effect = {
 			set_country_flag = GER_commie_eco_1
-		}
-		allowed = {
-			original_tag = GER
 		}
 		cost = 15
 		available = { }
@@ -252,20 +251,19 @@ political_actions = {
 	}
 	GER_ready_the_economy_for_the_global_revolution = {
 		icon = GFX_decision_generic_industry
-		allowed = { original_tag = GER }
-
+		allowed = {
+			original_tag = GER
+		}
 		visible = {has_country_flag = GER_commie_eco_1 has_completed_focus = GER_the_revolution_secured}
 		cancel_trigger = {
-			NOT = { has_government = communism}
-			num_of_military_factories > 100
-
+			OR = {
+				NOT = { has_government = communism}
+				num_of_military_factories > 100
+			}
 		}
 		available = { NOT = { has_decision = GER_restore_prosperity_for_german_workers }}
 		complete_effect = {
 			set_country_flag = GER_commie_eco_2
-		}
-		allowed = {
-			original_tag = GER
 		}
 		fire_only_once = yes
 		cost = 25
@@ -312,21 +310,22 @@ political_actions = {
 	}
 	GER_ready_the_army_for_the_global_revolution = {
 		icon = GFX_decision_generic_tank
-		allowed = { original_tag = GER }
-
-		visible = {has_country_flag = GER_commie_eco_2 has_completed_focus = GER_the_revolution_secured}
-		cancel_trigger = {
-			NOT = { has_government = communism}
-			has_army_manpower = {
-				size > 10000000
-			}
-
-		}
-		available = { NOT = { has_decision = GER_ready_the_economy_for_the_global_revolution }}
-		complete_effect = {
-		}
 		allowed = {
 			original_tag = GER
+		}
+		visible = {has_country_flag = GER_commie_eco_2 has_completed_focus = GER_the_revolution_secured}
+		cancel_trigger = {
+			OR = {
+				NOT = { has_government = communism}
+				has_army_manpower = {
+					size > 10000000
+				}
+			}
+		}
+		available = {
+			NOT = {
+				has_decision = GER_ready_the_economy_for_the_global_revolution
+			}
 		}
 		fire_only_once = yes
 		cost = 35
@@ -392,8 +391,6 @@ political_actions = {
 			has_government = neutrality
 		}
 		fire_only_once = yes
-		modifier = {
-		}
 		cost = 100
 		complete_effect = {
 			add_manpower = 5000
@@ -1865,6 +1862,47 @@ GER_projected_results = {
 			base = 0
 		}
 	}
+	GER_dvu_propaganda_2 = {
+		priority = 119
+		icon = GFX_r56_decision_GER_party_cvu_icon
+
+		modifier = {
+			neutrality_drift = 0.03
+			fascism_drift = 0.04
+		}
+		allowed = {
+			original_tag = GER
+		}
+		visible = {
+			check_variable = {
+				var = DVU_seats
+				value = 0
+				compare = greater_than
+			}
+			has_completed_focus = GER_hugenburgs_legacy
+			has_country_flag = GER_dvu_formed
+			NOT = { has_completed_focus = GER_expand_pro_state_propaganda }
+		}
+
+		available = {has_country_flag = GER_operation_valkyre_flag }
+
+		cost = 25
+		cancel_trigger = {
+			hidden_trigger = {
+				NOT = { has_country_flag = GER_dvu_formed}
+			}
+		}
+		days_remove = 30
+		days_re_enable = 100
+		remove_effect = {
+			add_to_variable = { DVU_seats = 10 }
+			custom_effect_tooltip = GER_DVU_10_tt
+		}
+
+		ai_will_do = {
+			base = 0
+		}
+	}
 	GER_dvu_propaganda = {
 		priority = 119
 		icon = GFX_r56_decision_GER_party_cvu_icon
@@ -1881,6 +1919,7 @@ GER_projected_results = {
 				value = 0
 				compare = greater_than
 			}
+			NOT = { has_completed_focus = GER_hugenburgs_legacy }
 			has_country_flag = GER_dvu_formed
 			NOT = { has_completed_focus = GER_expand_pro_state_propaganda }
 		}
@@ -2078,8 +2117,13 @@ GER_projected_results = {
 		days_remove = 30
 		days_re_enable = 50
 		remove_effect = {
-			add_to_variable = { SPD_seats = 10 }
-			custom_effect_tooltip = GER_SPD_10_tt
+			IF = {
+				limit = {
+					NOT = { has_country_flag = GER_spd_banned }
+				}
+				add_to_variable = { SPD_seats = 10 }
+				custom_effect_tooltip = GER_SPD_10_tt
+			}
 			IF = {
 				limit = { NOT = { has_country_flag = GER_dvu_formed}}
 				add_to_variable = { Zentrum_seats = 10 }
@@ -5457,6 +5501,7 @@ GER_election_reults = {
 		}
 
 		timeout_effect = {
+			clr_country_flag = GER_groko_flag
 			add_stability = -0.075
 			custom_effect_tooltip = GER_snap_elections_tt
 			hold_election = ROOT
@@ -5499,6 +5544,7 @@ GER_election_reults = {
 
 		timeout_effect = {		
 			hidden_effect = {
+				news_event = new_ger_flavor.8
 				uncomplete_national_focus = {
 					focus = GER_hold_new_elections
 					uncomplete_children = yes
@@ -5665,7 +5711,12 @@ GER_election_reults = {
 					}
 				}
 				has_completed_focus = GER_the_legacy_of_the_sozialistengesetze
-				has_completed_focus = GER_readdress_the_kaiserfrage
+				IF = {
+					limit = {
+						NOT = { has_completed_focus = GER_found_the_new_german_state }
+					}
+					has_completed_focus = GER_readdress_the_kaiserfrage
+				}
 				has_completed_focus = GER_highten_nationalist_rethoric
 				OR = {
 					has_completed_focus = GER_restore_the_state_churches
@@ -5749,8 +5800,13 @@ GER_election_reults = {
 						has_completed_focus = GER_positive_christianty
 						has_completed_focus = GER_embrace_secularism
 					}
-					has_completed_focus = GER_restore_the_state_churches
-					has_completed_focus = GER_apply_the_reichskonkordat_to_the_republic
+					OR = {
+						has_completed_focus = GER_positive_christianty
+						AND = {
+							has_completed_focus = GER_restore_the_state_churches
+							has_completed_focus = GER_apply_the_reichskonkordat_to_the_republic
+						}
+					}
 					OR = {
 						has_completed_focus = GER_corporatism_with_catholic_characteristics
 						AND = {
@@ -5777,8 +5833,13 @@ GER_election_reults = {
 				has_completed_focus = GER_positive_christianty
 				has_completed_focus = GER_embrace_secularism
 			}
-			has_completed_focus = GER_restore_the_state_churches
-			has_completed_focus = GER_apply_the_reichskonkordat_to_the_republic
+			OR = {
+				has_completed_focus = GER_positive_christianty
+				AND = {
+					has_completed_focus = GER_restore_the_state_churches
+					has_completed_focus = GER_apply_the_reichskonkordat_to_the_republic
+				}
+			}
 			OR = {
 				has_completed_focus = GER_corporatism_with_catholic_characteristics
 				AND = {
@@ -6256,6 +6317,7 @@ GER_election_reults = {
 		}
 		visible = {
 			has_completed_focus = GER_the_legacy_of_the_sozialistengesetze
+			NOT = { has_country_flag = GER_spd_banned }
 			NOT = {
 				OR = {
 					has_completed_focus = GER_spd_in_coalition
@@ -6299,6 +6361,7 @@ GER_election_reults = {
 		}
 		visible = {
 			has_completed_focus = GER_the_legacy_of_the_sozialistengesetze
+			NOT = { has_country_flag = GER_spd_banned }
 			NOT = {
 				OR = {
 					has_completed_focus = GER_spd_in_coalition
@@ -6346,6 +6409,7 @@ GER_election_reults = {
 		}
 		visible = {
 			has_completed_focus = GER_the_legacy_of_the_sozialistengesetze
+			NOT = { has_country_flag = GER_spd_banned }
 			NOT = {
 				OR = {
 					has_completed_focus = GER_spd_in_coalition
@@ -6399,6 +6463,7 @@ GER_election_reults = {
 		}
 		visible = {
 			has_completed_focus = GER_the_legacy_of_the_sozialistengesetze
+			NOT = { has_country_flag = GER_spd_banned }
 			NOT = {
 				OR = {
 					has_completed_focus = GER_spd_in_coalition
@@ -6448,6 +6513,7 @@ GER_election_reults = {
 		}
 		visible = {
 			has_completed_focus = GER_the_legacy_of_the_sozialistengesetze
+			NOT = { has_country_flag = GER_spd_banned }
 			NOT = {
 				OR = {
 					has_completed_focus = GER_spd_in_coalition
@@ -6498,6 +6564,7 @@ GER_election_reults = {
 			r56_ger_nraf_35 = yes
 			r56_ger_dnvp_35 = yes
 			r56_ger_dvu_35 = yes
+			mark_focus_tree_layout_dirty = yes
 		}
 
 		ai_will_do = {
@@ -6859,6 +6926,7 @@ GER_election_reults = {
 					add_idea = GER_democratic_opposition_2
 				}
 			}
+			hidden_effect = { country_event = new_ger_flavor.5 }
 		}
 
 		ai_will_do = {
@@ -7069,6 +7137,7 @@ GER_election_reults = {
 				ruling_party = ROOT
 				elections_allowed = no
 			}
+			hidden_effect = { country_event = new_ger_flavor.5 }
 		}
 
 		ai_will_do = {
@@ -7240,6 +7309,7 @@ GER_election_reults = {
 				custom_effect_tooltip = GER_DVU_bop_-1_tt
 			}
 			mark_focus_tree_layout_dirty = yes
+			hidden_effect = { country_event = new_ger_flavor.5 }
 		}
 
 		ai_will_do = {
@@ -8167,6 +8237,83 @@ GER_election_reults = {
 				limit = { has_country_flag = GER_zentrum_coa}
 				complete_national_focus = GER_zentrum_in_coalition
 			}
+			clr_country_flag = GER_groko_flag
+			clr_country_flag = GER_nraf_coa
+			clr_country_flag = GER_dvu_coa
+			clr_country_flag = GER_dnvp_coa
+			clr_country_flag = GER_dstp_coa
+			clr_country_flag = GER_zentrum_coa
+			clr_country_flag = GER_spd_coa
+			clr_country_flag = GER_kpd_coa
+			IF = {
+				limit = { has_elections = no}
+				set_politics = {
+					ruling_party = ROOT
+					elections_allowed = yes
+				}
+			}
+			create_pie_chart = yes
+		}
+
+		ai_will_do = {
+			base = 1000
+		}
+	}
+	GER_form_the_government_of_national_unity = {
+		priority = 119
+		icon = GFX_decision_eng_trade_unions_support
+
+		allowed = {
+			original_tag = GER
+		}
+		visible = {
+			has_country_flag = GER_no_gov
+			has_country_flag = GER_groko_flag
+		}
+
+
+		cost = 25
+
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = GER_groko_triger_tt
+				
+				check_variable = {
+					var = DVU_seats_f
+					value = GER_majority_seats
+					compare = less_than
+				}
+			}
+		}
+		complete_effect = {
+			set_variable = { GER_gov_seats = 0}
+			set_variable = { GER_gov_seats = DVU_seats_f}
+			set_variable = { GER_gov_seats = SPD_seats_f}
+			set_variable = { GER_chosen_gov_leader = 2 }
+			clr_country_flag = GER_groko_flag
+			hidden_effect = {
+				IF = {
+					limit = { has_idea = GER_prov_gov_idea }
+					country_event = {
+						id = new_ger.11
+						days = 15
+					}
+				}
+			}
+			add_ideas = GER_frail_coalition
+				hidden_effect = {
+				IF = {
+					set_variable = { GER_coalition_cost = 0.3 }
+					add_dynamic_modifier = { modifier = GER_coalition_cost_modifier }
+				}
+			}
+			custom_effect_tooltip = generic_skip_one_line_tt
+			custom_effect_tooltip = GER_coalition_cost_tt
+			clr_country_flag = GER_no_gov
+			custom_effect_tooltip = generic_skip_one_line_tt
+			
+			complete_national_focus = GER_dvu_in_coalition
+			complete_national_focus = GER_spd_in_coalition
 			clr_country_flag = GER_nraf_coa
 			clr_country_flag = GER_dvu_coa
 			clr_country_flag = GER_dnvp_coa
@@ -8509,6 +8656,7 @@ GER_the_enemies_of_democracy = {
 
 		timeout_effect = {
 			hidden_effect = {
+				news_event = new_ger_flavor.8
 				uncomplete_national_focus = {
 					focus = GER_hold_new_elections
 					uncomplete_children = yes
@@ -9323,6 +9471,7 @@ GER_state_of_the_union = {
 		}
 		visible = {
 			NOT = { has_country_flag = GER_dvu_rule_secured }
+			NOT = { has_completed_focus = GER_hugenburgs_legacy }
 		}
 
 		available = {
@@ -9351,6 +9500,7 @@ GER_state_of_the_union = {
 		}
 		visible = {
 			NOT = { has_country_flag = GER_dvu_rule_secured }
+			NOT = { has_completed_focus = GER_hugenburgs_legacy }
 		}
 
 		available = {
@@ -9379,6 +9529,7 @@ GER_state_of_the_union = {
 		}
 		visible = {
 			NOT = { has_country_flag = GER_dvu_rule_secured }
+			NOT = { has_completed_focus = GER_hugenburgs_legacy }
 		}
 
 		available = {
@@ -9545,13 +9696,14 @@ GER_state_of_the_union = {
 		activation = {
 			has_country_flag = GER_dvu_formed
 			has_completed_focus = GER_hugenburgs_legacy
+			NOT = { has_country_flag = GER_zentrum_faction_dissolved_flag }
 		}
 		allowed = {
 			tag = GER
 		}
 
 		available = {
-			always = no
+			has_country_flag = GER_zentrum_faction_dissolved_flag
 		}
 		cancel_trigger = {
 			NOT = { has_country_flag = GER_dvu_formed}
@@ -9569,10 +9721,332 @@ GER_state_of_the_union = {
 			add_political_power = -50
 		}
 	}
+	GER_reactivate_the_media_complex = {
+		priority = 119
+		icon = GFX_decision_eng_propaganda_campaigns
+
+		allowed = {
+			original_tag = GER
+		}
+		visible = {
+			has_active_mission = GER_the_zentrum_abandons_hugenberg
+			has_completed_focus = GER_shackle_the_zentrum_faction
+		}
+		cancel_trigger = {
+			NOT = { has_active_mission = GER_the_zentrum_abandons_hugenberg }
+		}
+		available = {
+			has_completed_focus = GER_dvu_in_coalition
+		}
+
+		cost = 40
+		days_remove = 20
+		fire_only_once = yes
+		remove_effect = {
+			add_war_support = 0.05
+			set_country_flag = GER_reactivate_the_media_complex_flag
+			unlock_decision_tooltip = GER_the_spiegel_affair
+			unlock_decision_tooltip = GER_anti_union_propaganda
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	GER_the_spiegel_affair = {
+		priority = 119
+		icon = GFX_decision_eng_puppet_usa
+
+		allowed = {
+			original_tag = GER
+		}
+		visible = {
+			has_active_mission = GER_the_zentrum_abandons_hugenberg
+			has_completed_focus = GER_shackle_the_zentrum_faction
+			NOT = { has_country_flag = GER_adenauer_dealt_with }
+		}
+		cancel_trigger = {
+			NOT = { has_active_mission = GER_the_zentrum_abandons_hugenberg }
+		}
+		available = {
+			has_completed_focus = GER_dvu_in_coalition
+			has_country_flag = GER_reactivate_the_media_complex_flag
+		}
+
+		cost = 35
+		days_remove = 20
+		fire_only_once = yes
+		remove_effect = {
+			add_to_variable = {
+				NRAF_seats = -5
+			}
+			custom_effect_tooltip = GER_NRAF_-5_tt
+			add_popularity = {
+				ideology = fascism
+				popularity = -0.05
+			}
+			custom_effect_tooltip = generic_skip_one_line_tt
+			retire_character = GER_konrad_adenauer
+			set_country_flag = GER_adenauer_dealt_with
+			set_country_flag = GER_the_spiegel_affair_flag
+			custom_effect_tooltip = GER_less_cvu_centralisation_debuffs_tt
+			custom_effect_tooltip = generic_skip_one_line_tt
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	GER_anti_union_propaganda = {
+		priority = 119
+		icon = GFX_decision_hol_war_on_pacifism
+
+		allowed = {
+			original_tag = GER
+		}
+		visible = {
+			has_active_mission = GER_the_zentrum_abandons_hugenberg
+			has_completed_focus = GER_shackle_the_zentrum_faction
+			NOT = { has_country_flag = GER_stegerwald_dealt_with }
+		}
+		cancel_trigger = {
+			NOT = { has_active_mission = GER_the_zentrum_abandons_hugenberg }
+		}
+		available = {
+			has_completed_focus = GER_dvu_in_coalition
+			has_country_flag = GER_reactivate_the_media_complex_flag
+		}
+
+		cost = 35
+		days_remove = 20
+		fire_only_once = yes
+		remove_effect = {
+			add_to_variable = {
+				SPD_seats = -5
+			}
+			custom_effect_tooltip = GER_SPD_-5_tt
+			add_popularity = {
+				ideology = neutrality
+				popularity = -0.025
+			}
+			add_popularity = {
+				ideology = communism
+				popularity = -0.025
+			}
+			add_popularity = {
+				ideology = democratic
+				popularity = -0.025
+			}
+			custom_effect_tooltip = generic_skip_one_line_tt
+			retire_character = GER_adam_stegerwald
+			set_country_flag = GER_stegerwald_dealt_with
+			set_country_flag = GER_anti_union_flag
+			custom_effect_tooltip = GER_less_cvu_centralisation_debuffs_tt
+			custom_effect_tooltip = generic_skip_one_line_tt
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	GER_expel_adenauer = {
+		priority = 119
+		icon = GFX_decision_SWI_consolidate_council_power
+
+		allowed = {
+			original_tag = GER
+		}
+		visible = {
+			has_active_mission = GER_the_zentrum_abandons_hugenberg
+			has_completed_focus = GER_shackle_the_zentrum_faction
+			NOT = { has_country_flag = GER_adenauer_dealt_with }
+		}
+		cancel_trigger = {
+			NOT = { has_active_mission = GER_the_zentrum_abandons_hugenberg }
+		}
+		available = {
+			has_completed_focus = GER_dvu_in_coalition
+		}
+
+		cost = 30
+		fire_only_once = yes
+		complete_effect = {
+			add_popularity = {
+				ideology = ROOT
+				popularity = -0.025
+			}
+			custom_effect_tooltip = generic_skip_one_line_tt
+			country_event = new_ger_flavor.7
+			custom_effect_tooltip = generic_skip_one_line_tt
+			effect_tooltip = { retire_character = GER_konrad_adenauer }
+			set_country_flag = GER_adenauer_dealt_with
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	GER_expel_stegerwald = {
+		priority = 119
+		icon = GFX_decision_SWI_consolidate_council_power
+
+		allowed = {
+			original_tag = GER
+		}
+		visible = {
+			has_active_mission = GER_the_zentrum_abandons_hugenberg
+			has_completed_focus = GER_shackle_the_zentrum_faction
+			NOT = { has_country_flag = GER_stegerwald_dealt_with }
+		}
+		cancel_trigger = {
+			NOT = { has_active_mission = GER_the_zentrum_abandons_hugenberg }
+		}
+		available = {
+			has_completed_focus = GER_dvu_in_coalition
+		}
+
+		cost = 30
+		fire_only_once = yes
+		complete_effect = {
+			add_popularity = {
+				ideology = ROOT
+				popularity = -0.05
+			}
+			custom_effect_tooltip = generic_skip_one_line_tt
+			retire_character = GER_adam_stegerwald
+			set_country_flag = GER_stegerwald_dealt_with
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	GER_dissolve_the_zentrum_faction = {
+		priority = 119
+		icon = GFX_r56_decision_GER_party_dnvp_icon
+
+		allowed = {
+			original_tag = GER
+		}
+		visible = {
+			has_active_mission = GER_the_zentrum_abandons_hugenberg
+			has_completed_focus = GER_shackle_the_zentrum_faction
+		}
+		cancel_trigger = {
+			NOT = { has_active_mission = GER_the_zentrum_abandons_hugenberg }
+		}
+		available = {
+			has_completed_focus = GER_dvu_in_coalition
+			has_country_flag = GER_stegerwald_dealt_with
+			has_country_flag = GER_adenauer_dealt_with
+		}
+
+		cost = 50
+		days_remove = 10
+		fire_only_once = yes
+		remove_effect = {
+			set_country_flag = GER_zentrum_faction_dissolved_flag
+			remove_mission = GER_the_zentrum_abandons_hugenberg
+			custom_effect_tooltip = GER_dissolve_the_zentrum_faction_tt
+			custom_effect_tooltip = generic_skip_one_line_tt
+			remove_ideas = GER_dvu_rift
+			custom_effect_tooltip = generic_skip_one_line_tt
+			IF = {
+				limit = {
+					NOT = {
+						has_country_flag = GER_anti_union_flag
+						has_country_flag = GER_the_spiegel_affair_flag
+					}
+				}
+				add_to_variable = {
+					DVU_seats = -70
+				}
+				add_to_variable = {
+					DSTP_seats = 30
+				}
+				add_to_variable = {
+					SPD_seats = 20
+				}
+				add_stability = -0.075
+				custom_effect_tooltip = GER_DVU_-70_tt
+				custom_effect_tooltip = GER_DSTP_30_tt
+				custom_effect_tooltip = GER_SPD_20_tt
+			}
+			else_if = {
+				limit = {
+					has_country_flag = GER_the_spiegel_affair_flag
+					has_country_flag = GER_anti_union_flag
+				}
+				add_to_variable = {
+					DVU_seats = -35
+				}
+				add_to_variable = {
+					DSTP_seats = 15
+				}
+				add_to_variable = {
+					SPD_seats = 10
+				}
+				add_stability = -0.025
+				custom_effect_tooltip = GER_DVU_-10_tt
+				custom_effect_tooltip = GER_DSTP_5_tt
+				custom_effect_tooltip = GER_SPD_5_tt
+			}
+			else_if = {
+				limit = { has_country_flag = GER_the_spiegel_affair_flag }
+				add_to_variable = {
+					DVU_seats = -45
+				}
+				add_to_variable = {
+					DSTP_seats = 20
+				}
+				add_to_variable = {
+					SPD_seats = 15
+				}
+				add_stability = -0.05
+				custom_effect_tooltip = GER_DVU_-45_tt
+				custom_effect_tooltip = GER_DSTP_20_tt
+				custom_effect_tooltip = GER_SPD_15_tt
+			}
+			else_if = {
+				limit = { has_country_flag = GER_anti_union_flag }
+				add_to_variable = {
+					DVU_seats = -35
+				}
+				add_to_variable = {
+					DSTP_seats = 15
+				}
+				add_to_variable = {
+					SPD_seats = 10
+				}
+				add_stability = -0.05
+				custom_effect_tooltip = GER_DVU_-35_tt
+				custom_effect_tooltip = GER_DSTP_15_tt
+				custom_effect_tooltip = GER_SPD_10_tt
+			}
+			custom_effect_tooltip = GER_dissolve_the_zentrum_faction_tt_2
+			custom_effect_tooltip = generic_skip_one_line_tt
+			every_state = {
+				limit = {
+					OR = {
+						state = 53
+						state = 52
+						state = 923
+						state = 67
+						state = 54
+						state = 51
+						state = 57
+					}
+				}
+				remove_dynamic_modifier = {
+					modifier = GER_catholic_autonomy
+				}
+			}
+			custom_effect_tooltip = generic_skip_one_line_tt
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
 	GER_dvu_collapses = {
 		priority = 119
 		icon = GFX_r56_decision_GER_party_cvu_icon
 		activation = {
+			NOT = { has_country_flag = GER_zentrum_faction_dissolved_flag }
 			has_country_flag = GER_dvu_formed
 			check_variable = {
 				var = DVU_stability
@@ -11751,6 +12225,7 @@ GER_abwehr_cat = {
 		}
 		visible = {
 			NOT = { has_completed_focus = GER_offer_goerdeler_reconciliation}
+			has_idea = GER_democratic_resistance
 		}
 
 		available = {
@@ -11766,8 +12241,8 @@ GER_abwehr_cat = {
 		}
 		remove_effect = {
 			swap_ideas = {
-				remove_idea = GER_democratic_opposition
-				add_idea = GER_democratic_opposition_2
+				remove_idea = GER_democratic_resistance
+				add_idea = GER_democratic_resistance_2
 			}
 		}
 		ai_will_do = {
@@ -11783,6 +12258,7 @@ GER_abwehr_cat = {
 		}
 		visible = {
 			NOT = { has_completed_focus = GER_offer_goerdeler_reconciliation}
+			has_idea = GER_democratic_resistance_2
 		}
 
 		available = {
@@ -11797,7 +12273,7 @@ GER_abwehr_cat = {
 		modifier = {
 		}
 		remove_effect = {
-			remove_ideas = GER_democratic_opposition_2
+			remove_ideas = GER_democratic_resistance_2
 
 		}
 		ai_will_do = {
@@ -14812,8 +15288,6 @@ GER_r56_weltpolitik_cat = {
 			}
 		}
 
-		fire_only_once = yes
-
 		custom_cost_trigger = {
 			command_power > 10
 		}
@@ -14921,8 +15395,6 @@ GER_r56_weltpolitik_cat = {
 				state = FROM
 			}
 		}
-
-		fire_only_once = yes
 
 		custom_cost_trigger = {
 			command_power > 10
@@ -15037,8 +15509,6 @@ GER_r56_weltpolitik_cat = {
 				state = FROM
 			}
 		}
-
-		fire_only_once = yes
 
 		cost = 10
 
@@ -15924,6 +16394,7 @@ GER_r56_weltpolitik_cat = {
 				AND = {
 					OR = {
 						has_completed_focus = GER_dnvp_in_coalition
+						has_completed_focus = GER_integrate_the_dnvp
 						has_completed_focus = GER_dvu_in_coalition
 					}
 					has_elections = no
@@ -16176,6 +16647,7 @@ GER_r56_weltpolitik_cat = {
 					OR = {
 						has_completed_focus = GER_dnvp_in_coalition
 						has_completed_focus = GER_dvu_in_coalition
+						has_completed_focus = GER_integrate_the_dnvp
 					}
 					has_elections = no
 					has_government = neutrality
@@ -16453,6 +16925,7 @@ GER_r56_weltpolitik_cat = {
 				AND = {
 					OR = {
 						has_completed_focus = GER_dnvp_in_coalition
+						has_completed_focus = GER_integrate_the_dnvp
 						has_completed_focus = GER_dvu_in_coalition
 					}
 					has_elections = no
@@ -17089,6 +17562,7 @@ GER_r56_weltpolitik_cat = {
 					OR = {
 						has_completed_focus = GER_dnvp_in_coalition
 						has_completed_focus = GER_dvu_in_coalition
+						has_completed_focus = GER_integrate_the_dnvp
 					}
 					has_elections = no
 					has_government = neutrality
@@ -17420,6 +17894,7 @@ GER_r56_weltpolitik_cat = {
 					OR = {
 						has_completed_focus = GER_dnvp_in_coalition
 						has_completed_focus = GER_dvu_in_coalition
+						has_completed_focus = GER_integrate_the_dnvp
 					}
 					has_elections = no
 					has_government = neutrality
@@ -17493,6 +17968,7 @@ GER_r56_weltpolitik_cat = {
 				AND = {
 					OR = {
 						has_completed_focus = GER_dnvp_in_coalition
+						has_completed_focus = GER_integrate_the_dnvp
 						has_completed_focus = GER_dvu_in_coalition
 					}
 					has_elections = no
@@ -17796,6 +18272,7 @@ GER_r56_weltpolitik_cat = {
 					OR = {
 						has_completed_focus = GER_dnvp_in_coalition
 						has_completed_focus = GER_dvu_in_coalition
+						has_completed_focus = GER_integrate_the_dnvp
 					}
 					has_elections = no
 					has_government = neutrality
@@ -19266,6 +19743,7 @@ GER_r56_weltpolitik_cat = {
 				AND = {
 					OR = {
 						has_completed_focus = GER_dnvp_in_coalition
+						has_completed_focus = GER_integrate_the_dnvp
 						has_completed_focus = GER_dvu_in_coalition
 					}
 					has_elections = no
@@ -19860,6 +20338,7 @@ GER_r56_weltpolitik_cat = {
 					OR = {
 						has_completed_focus = GER_dnvp_in_coalition
 						has_completed_focus = GER_dvu_in_coalition
+						has_completed_focus = GER_integrate_the_dnvp
 					}
 					has_elections = no
 					has_government = neutrality
