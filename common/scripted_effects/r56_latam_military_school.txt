@@ -1,0 +1,208 @@
+# Closest land officer training tradition in 1936, including indirect influence.
+# The Chilean missions spread the Prussian model. Mexico's staff college drew
+# on France. The US group includes constabularies and regional approximations.
+r56_school_initialize = {
+	if = {
+		limit = {
+			OR = {
+				original_tag = ARG
+				original_tag = BOL
+				original_tag = CHL
+				original_tag = COL
+				original_tag = ELS
+				original_tag = HON
+				original_tag = VEN
+			}
+		}
+		r56_school_adopt_GER = yes
+	}
+	else_if = {
+		limit = {
+			OR = {
+				original_tag = BRA
+				original_tag = MEX
+				original_tag = PAR
+				original_tag = PRU
+				original_tag = URG
+			}
+		}
+		r56_school_adopt_FRA = yes
+	}
+	else_if = {
+		limit = { original_tag = ECU }
+		r56_school_adopt_ITA = yes
+	}
+	else = { # COS, CUB, DOM, GUA, HAI, NIC, PAN
+		r56_school_adopt_USA = yes
+	}
+}
+
+r56_school_reset = {
+	if = {
+		limit = { has_variable = r56_school_partner }
+		if = {
+			limit = { check_variable = { r56_school_partner = GER } }
+			remove_dynamic_modifier = { modifier = r56_school_GER }
+		}
+		if = {
+			limit = { check_variable = { r56_school_partner = FRA } }
+			remove_dynamic_modifier = { modifier = r56_school_FRA }
+		}
+		if = {
+			limit = { check_variable = { r56_school_partner = ENG } }
+			remove_dynamic_modifier = { modifier = r56_school_ENG }
+		}
+		if = {
+			limit = { check_variable = { r56_school_partner = USA } }
+			remove_dynamic_modifier = { modifier = r56_school_USA }
+		}
+		if = {
+			limit = { check_variable = { r56_school_partner = ITA } }
+			remove_dynamic_modifier = { modifier = r56_school_ITA }
+		}
+		if = {
+			limit = { check_variable = { r56_school_partner = JAP } }
+			remove_dynamic_modifier = { modifier = r56_school_JAP }
+		}
+	}
+	set_variable = { r56_school_level = 1 }
+	r56_school_new_term = yes
+}
+
+r56_school_adopt_GER = {
+	r56_school_reset = yes
+	set_variable = { r56_school_partner = GER }
+	add_dynamic_modifier = { modifier = r56_school_GER }
+}
+
+r56_school_adopt_FRA = {
+	r56_school_reset = yes
+	set_variable = { r56_school_partner = FRA }
+	add_dynamic_modifier = { modifier = r56_school_FRA }
+}
+
+r56_school_adopt_ENG = {
+	r56_school_reset = yes
+	set_variable = { r56_school_partner = ENG }
+	add_dynamic_modifier = { modifier = r56_school_ENG }
+}
+
+r56_school_adopt_USA = {
+	r56_school_reset = yes
+	set_variable = { r56_school_partner = USA }
+	add_dynamic_modifier = { modifier = r56_school_USA }
+}
+
+r56_school_adopt_ITA = {
+	r56_school_reset = yes
+	set_variable = { r56_school_partner = ITA }
+	add_dynamic_modifier = { modifier = r56_school_ITA }
+}
+
+r56_school_adopt_JAP = {
+	r56_school_reset = yes
+	set_variable = { r56_school_partner = JAP }
+	add_dynamic_modifier = { modifier = r56_school_JAP }
+}
+
+# Recompute from the level so a new school never inherits the old bonuses.
+r56_school_new_term = {
+	set_variable = { r56_school_months = 6 }
+	set_variable = { r56_school_minor = r56_school_level }
+	multiply_variable = { r56_school_minor = 0.005 }
+	set_variable = { r56_school_major = r56_school_level }
+	multiply_variable = { r56_school_major = 0.01 }
+	set_variable = { r56_school_supply = r56_school_minor }
+	multiply_variable = { r56_school_supply = -1 }
+	set_variable = { r56_school_losses = r56_school_major }
+	multiply_variable = { r56_school_losses = -1 }
+	force_update_dynamic_modifier = yes
+}
+
+# Generate the officer in the partner country to use its names and portraits.
+# Only the new commander can transfer. Leave the partner's roster intact.
+r56_school_invite_general = {
+	var:r56_school_partner = {
+		every_army_leader = { set_character_flag = r56_school_existing_officer }
+		if = {
+			limit = { tag = GER }
+			create_corps_commander = {
+				traits = { armor_officer }
+				skill = 3
+				attack_skill = 4
+				defense_skill = 2
+				planning_skill = 2
+				logistics_skill = 2
+			}
+		}
+		else_if = {
+			limit = { tag = FRA }
+			create_corps_commander = {
+				traits = { engineer_officer }
+				skill = 3
+				attack_skill = 2
+				defense_skill = 4
+				planning_skill = 3
+				logistics_skill = 1
+			}
+		}
+		else_if = {
+			limit = { tag = ENG }
+			create_corps_commander = {
+				traits = { career_officer }
+				skill = 3
+				attack_skill = 2
+				defense_skill = 3
+				planning_skill = 3
+				logistics_skill = 2
+			}
+		}
+		else_if = {
+			limit = { tag = USA }
+			create_corps_commander = {
+				traits = { organizer }
+				skill = 3
+				attack_skill = 2
+				defense_skill = 2
+				planning_skill = 2
+				logistics_skill = 4
+			}
+		}
+		else_if = {
+			limit = { tag = ITA }
+			create_corps_commander = {
+				traits = { trait_mountaineer }
+				skill = 3
+				attack_skill = 2
+				defense_skill = 3
+				planning_skill = 2
+				logistics_skill = 3
+			}
+		}
+		else_if = {
+			limit = { tag = JAP }
+			create_corps_commander = {
+				traits = { infantry_officer }
+				skill = 3
+				attack_skill = 4
+				defense_skill = 2
+				planning_skill = 3
+				logistics_skill = 1
+			}
+		}
+
+		random_army_leader = {
+			limit = { NOT = { has_character_flag = r56_school_existing_officer } }
+			save_event_target_as = r56_school_general
+			set_nationality = ROOT
+			ROOT = {
+				set_country_flag = r56_school_general_received
+				if = {
+					limit = { is_ai = no }
+					country_event = { id = r56_school.2 }
+				}
+			}
+		}
+		every_army_leader = { clr_character_flag = r56_school_existing_officer }
+	}
+}
