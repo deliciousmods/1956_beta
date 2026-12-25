@@ -3,6 +3,15 @@ on_actions = {
 		effect = {
 			IF = {
 				limit = {
+					PRC = {
+						is_subject = no
+						has_cosmetic_tag = PRC_governate
+					}
+				}
+				PRC = { drop_cosmetic_tag = yes }
+			}
+			IF = {
+				limit = {
 					has_country_flag = CHI_new_cuf_flag_to_be_sure_its_not_already_taken_lol
 					NOT = {
 						is_ally_with = CUG
@@ -17,6 +26,72 @@ on_actions = {
 	}
 	on_state_control_changed = {
 		effect = {
+			IF = {
+				limit = {
+					FROM = {
+						original_tag = GDC
+					}
+					ROOT = {
+						is_literally_china = yes
+						NOT = { original_tag = CHI }
+					}
+				}
+				IF = {
+					limit = {
+						GDC = {
+							NOT = {
+								any_controlled_state = {
+									NOT = {
+										state = FROM.FROM
+									}
+								}
+							}
+						}
+					}
+					GDC = {
+						transfer_units_fraction = {
+							target = CHI
+							size = 1
+							stockpile_ratio = 1
+							keep_unit_leaders_trigger = {
+								always = yes
+							}
+						}
+					}
+				}
+				ROOT = {
+					transfer_state = FROM.FROM
+				}
+				FROM.FROM = { remove_core_of = GDC }
+			}
+			IF = {
+				limit = {
+					ROOT = {
+						OR = {
+							original_tag = CHI
+							is_subject_of = CHI
+							original_tag = PRC
+							is_subject_of = PRC
+						}
+					}
+					FROM = {
+						OR = {
+							original_tag = CHI
+							is_subject_of = CHI
+							original_tag = PRC
+							is_subject_of = PRC
+						}
+
+					}
+				}
+				CHI = { 
+					set_country_flag = {
+						flag = CHI_PRC_war_state_change
+						value = 1
+						days = 50
+					}
+				}
+			}
 			IF = {
 				limit = {
 					ROOT = { 
@@ -162,22 +237,11 @@ on_actions = {
 					}
 				}
 				CUG = { set_country_flag = CUF_fired }
-				CUG = { country_event = CHI_warlords.5 }
-
-			}
-			IF = {
-				limit = {
-					CHI = { has_war_with = JAP }
-					CHI = { has_completed_focus = KMT_the_path_of_peace }
-					CHI = { NOT = { has_completed_focus = KMT_the_masters_of_asia }}
-				}
-				CHI = {
-					uncomplete_national_focus = {
-						focus = KMT_the_path_of_peace
-						uncomplete_children = yes
-						refund_political_power = no
+				CUG = { 
+					country_event = {
+						id = CHI_warlords.5
+						days = 3
 					}
-					unlock_national_focus = KMT_the_path_of_war
 				}
 
 			}
@@ -199,9 +263,240 @@ on_actions = {
 		}
 	}
 
-	on_capitulation = {
+	on_capitulation_immediate  = {
 		effect = {
-			
+			IF = {
+				limit = {
+					ROOT = {
+						original_tag = CHI
+						has_country_leader = {
+							character = CHI_wang_jingwei
+							ruling_only = yes
+						}
+						any_enemy_country = {
+							tag = NNG
+							has_country_leader = {
+								character = CHI_he_yingqin
+								ruling_only = yes
+							}
+						}
+					}
+				}
+				IF = {
+					limit = {
+						ROOT = {
+							has_idea = KMT_chinese_major
+						}
+					}
+					ROOT = { remove_ideas = KMT_chinese_major }
+					NNG = { add_ideas = KMT_chinese_major }
+				}
+				CHI = {
+					every_character = {
+						set_nationality = ROOT
+					}
+				}
+				set_cosmetic_tag = CHI
+				NNG = {
+					every_core_state = {
+						limit = {
+							owner = {
+								OR = {
+									has_war_with = ROOT
+									has_war_with = NNG
+									original_tag = ROOT
+								}
+								is_literally_china = yes
+							}
+							NOT = {
+								is_owned_by = controller
+							}
+						}
+						transfer_state_to = controller
+					}
+					every_country = {
+						limit = {
+							has_war_with = ROOT
+							is_literally_china = yes
+							is_subject = no
+							NOT = { original_tag = PRC }
+						}
+						every_country = {
+							limit = {
+								is_literally_china = yes
+								has_war_with = PREV
+								NOT = { original_tag = PRC }
+							}
+							white_peace = PREV
+						}
+						white_peace = ROOT
+					}
+					white_peace = CHI
+					annex_country = {
+						target = CHI
+						transfer_troops = yes
+					}
+				}
+			}
+		}
+		effect = {
+			IF = {
+				limit = {
+					ROOT = {
+						tag = NNG
+						has_country_leader = {
+							character = CHI_he_yingqin
+							ruling_only = yes
+						}
+					}
+					CHI = {
+						has_country_leader = {
+							character = CHI_wang_jingwei
+							ruling_only = yes
+						}
+					}
+				}
+				IF = {
+					limit = {
+						ROOT = {
+							has_idea = KMT_chinese_major
+						}
+					}
+					ROOT = { remove_ideas = KMT_chinese_major }
+					CHI = { add_ideas = KMT_chinese_major }
+				}
+				IF = {
+					limit = {
+						CHI = { has_war_with = NNG }
+					}
+					CHI = {
+						IF = {
+							limit = {
+								GXC = {
+									NOT = { has_war_with = NNG}
+								}
+							}
+							GXC = { country_event = KMT_event.194}
+							NNG = {
+								every_character = {
+									set_nationality = GXC
+								}
+								transfer_units_fraction = {
+									target = GXC
+									size = 1
+									keep_unit_leaders_trigger = {
+										always = no
+									}
+								}
+							}
+							every_state = {
+								limit = {
+									is_fully_controlled_by = NNG
+									any_neighbor_state = {
+										is_controlled_by = GXC
+									}
+								}
+								transfer_state_to = GXC
+								add_core_of = GXC
+							}
+						}
+						every_core_state = {
+							limit = {
+								owner = {
+									OR = {
+										has_war_with = ROOT
+										has_war_with = NNG
+										original_tag = ROOT
+									}
+									is_literally_china = yes
+								}
+								NOT = {
+									is_owned_by = controller
+								}
+							}
+							transfer_state_to = controller
+						}
+						every_country = {
+							limit = {
+								has_war_with = ROOT
+								is_literally_china = yes
+								is_subject = no
+							}
+							every_country = {
+								limit = {
+									is_literally_china = yes
+									has_war_with = PREV
+								}
+								white_peace = PREV
+							}
+							white_peace = ROOT
+						}
+						white_peace = NNG
+						annex_country = {
+							target = NNG
+							transfer_troops = yes
+						}
+						country_event = KMT_event.195
+					}
+				}
+				else = {
+					IF = {
+						limit = {
+							GXC = { exists = yes NOT = { has_war_with = ROOT }}
+						}
+						GXC = {
+							country_event = KMT_event.194
+							NNG = {
+								every_character = {
+									set_nationality = GXC
+								}
+							}
+							IF = {
+								limit = {
+									is_in_faction_with = ROOT
+								}
+								ROOT = {
+									every_owned_state = {
+										limit = { controller = { is_literally_china = yes }}
+										transfer_state_to = controller
+									}
+									
+								}
+								annex_country = {
+									target = NNG
+									transfer_troops = yes
+								}
+								every_owned_state = {
+									limit = {
+										is_core_of = CHI
+									}
+									add_core_of = GXC
+								}
+							}
+						}
+					}
+				}
+			}
+			IF = {
+				limit = {
+					ROOT = {
+						original_tag = CHI
+						has_country_leader = {
+							character = CHI_wang_jingwei
+							ruling_only = yes
+						}
+						any_enemy_country = {
+							has_country_leader = {
+								character = CHI_he_yingqin
+								ruling_only = yes
+							}
+						}
+					}
+				}
+				NNG = {
+					country_event = KMT_event.190
+				}
+			}
 			IF = {
 				limit = { ROOT = { tag = CHI }}
 				524 = {
@@ -239,7 +534,10 @@ on_actions = {
 				set_variable = { CHI.af_in_tw = 0 }
 				set_variable = { CHI.ic_in_tw = 0 }
 			}
-			
+		}
+	}
+	on_capitulation = {
+		effect = {
 	# China successor: Capitulated (ROOT); Winner (FROM)
 	# credits to the goat Heathy and his Road to 56 RP for thoe groundwork for this
 			if = {
@@ -287,6 +585,56 @@ on_actions = {
 			}
 		}
 	}
+	on_monthly_PRC = {
+		effect = {
+			IF = {
+				limit = {
+					is_ai = yes
+					CHI = { has_completed_focus = KMT_coalition_with_the_ccp }
+					is_subject_of = CHI
+					CHI = { NOT = { has_completed_focus = KMT_ensure_permanent_kmt_ccp_cooperation } }
+					has_country_flag = r56_chinese_gui_central_china_selected
+					NOT = {
+						has_country_flag = CHI_new_cuf_flag_to_be_sure_its_not_already_taken_lol
+						CHI = { has_completed_focus = KMT_ensure_permanent_kmt_ccp_cooperation }
+					}
+				}
+				random = {
+					chance = 5
+					CHI = { clr_country_flag = KMT_ccp_kmt_cooperation }
+					CHI = {
+						transfer_units_fraction = {
+							target = PRC
+							size = 0.1
+							stockpile_ratio = 0.1
+							keep_unit_leaders_trigger = {
+								always = yes
+							}
+						}
+					}
+					CHI = { end_puppet = PRC }
+					CHI = { dismantle_faction = yes }
+					declare_war_on = {
+						target = CHI
+						type = annex_everything
+					}
+					every_country = {
+						limit = {
+							is_subject_of = CHI
+						}
+						add_to_war = {
+							targeted_alliance = CHI
+							enemy = PRC
+						}
+					}
+					every_other_country = {
+						limit = { is_literally_china = yes }
+						country_event = KMT_event.191
+					}
+				}
+			}
+		}
+	}
 	on_monthly_GXC = {
 		effect = {
 			every_country = {
@@ -295,6 +643,43 @@ on_actions = {
 					type = infantry_equipment
 					amount = 500
 					producer = FRA
+				}
+			}
+		}
+	}
+	on_monthly_RNG = {
+		effect = {
+			IF = {
+				limit = {
+					has_country_flag = RNG_japanese_funds_flag
+					is_subject_of = JAP
+				}
+				IF = {
+					limit = {
+						check_variable = {
+							RNG_months_for_civ < 3
+						}
+					}
+					add_to_variable = { RNG_months_for_civ = 1 }
+				}
+				else = {
+					set_variable = {
+						RNG_months_for_civ = 0
+					}
+					random_owned_controlled_state = {
+						limit = {
+							free_building_slots = {
+								building = industrial_complex
+								size > 0
+								include_locked = no
+							}
+						}
+						add_building_construction = {
+							type = industrial_complex
+							level = 1
+							instant_build = yes
+						}
+					}
 				}
 			}
 		}
