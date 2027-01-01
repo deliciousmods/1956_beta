@@ -3771,6 +3771,15 @@ PRU_stand_down_war_capital = {
 	clr_country_flag = PRU_four_way_belligerent
 }
 
+# Recheck the core partition after the six civil-war links are in place.
+# Keep the deployment guard through the first daily control recalculation.
+# The regular daily and state-control hooks take over once it expires.
+PRU_secure_war_headquarters = {
+	PRU_assign_home_cores = yes
+	clr_country_flag = PRU_war_deploying
+	set_country_flag = { flag = PRU_war_deploying days = 2 }
+}
+
 PRU_open_war_fronts = {
 	event_target:PRU_war_loyalists = {
 		set_variable = { PRU_war_capital_province = 2210 }
@@ -3818,10 +3827,10 @@ PRU_open_war_fronts = {
 		if = { limit = { NOT = { has_war_with = event_target:PRU_war_pcp } } declare_war_on = { target = event_target:PRU_war_pcp type = civil_war } }
 		add_civil_war_target = event_target:PRU_war_pcp
 	}
-	event_target:PRU_war_loyalists = { clr_country_flag = PRU_war_deploying PRU_update_war_capital = yes }
-	event_target:PRU_war_apra = { clr_country_flag = PRU_war_deploying PRU_update_war_capital = yes }
-	event_target:PRU_war_white = { clr_country_flag = PRU_war_deploying PRU_update_war_capital = yes }
-	event_target:PRU_war_pcp = { clr_country_flag = PRU_war_deploying PRU_update_war_capital = yes }
+	event_target:PRU_war_loyalists = { PRU_secure_war_headquarters = yes }
+	event_target:PRU_war_apra = { PRU_secure_war_headquarters = yes }
+	event_target:PRU_war_white = { PRU_secure_war_headquarters = yes }
+	event_target:PRU_war_pcp = { PRU_secure_war_headquarters = yes }
 }
 
 PRU_finish_four_way_mobilization = {
@@ -3931,12 +3940,14 @@ PRU_prepare_home_fronts = {
 		PRU_assign_home_cores = yes
 		set_capital = { state = 494 remember_old_capital = no }
 	}
+	# Bring transferred divisions to their own headquarters before spawning
+	# the local columns, which can still deploy throughout the state.
 	every_state = {
 		limit = { owner = { has_country_flag = PRU_four_way_belligerent } }
-		teleport_armies = { to_state = 492 limit = { tag = event_target:PRU_war_loyalists } }
-		teleport_armies = { to_state = 303 limit = { tag = event_target:PRU_war_apra } }
-		teleport_armies = { to_state = 491 limit = { tag = event_target:PRU_war_white } }
-		teleport_armies = { to_state = 494 limit = { tag = event_target:PRU_war_pcp } }
+		teleport_armies = { to_province = 2210 limit = { tag = event_target:PRU_war_loyalists } }
+		teleport_armies = { to_province = 12997 limit = { tag = event_target:PRU_war_apra } }
+		teleport_armies = { to_province = 5162 limit = { tag = event_target:PRU_war_white } }
+		teleport_armies = { to_province = 5166 limit = { tag = event_target:PRU_war_pcp } }
 	}
 }
 
@@ -5096,6 +5107,11 @@ PRU_fill_command = {
 }
 
 PRU_vacate_command = {
+	# Invalidate the current target even if a new officer takes the seat on the same day.
+	if = {
+		limit = { has_country_flag = PRU_command_under_review }
+		set_country_flag = { flag = PRU_command_review_interrupted days = 2 }
+	}
 	clr_country_flag = PRU_command_under_review
 	clr_country_flag = PRU_command_filled
 	clr_country_flag = PRU_disloyal_command
@@ -5893,6 +5909,11 @@ PRU_fill_cabinet = {
 }
 
 PRU_vacate_cabinet = {
+	# Invalidate the current target even if a new officer takes the seat on the same day.
+	if = {
+		limit = { has_country_flag = PRU_cabinet_under_review }
+		set_country_flag = { flag = PRU_cabinet_review_interrupted days = 2 }
+	}
 	clr_country_flag = PRU_cabinet_under_review
 	clr_country_flag = PRU_cabinet_filled
 	clr_country_flag = PRU_disloyal_cabinet
@@ -6485,6 +6506,11 @@ PRU_fill_movement = {
 }
 
 PRU_vacate_movement = {
+	# Invalidate the current target even if a new officer takes the seat on the same day.
+	if = {
+		limit = { has_country_flag = PRU_movement_under_review }
+		set_country_flag = { flag = PRU_movement_review_interrupted days = 2 }
+	}
 	clr_country_flag = PRU_movement_under_review
 	clr_country_flag = PRU_movement_filled
 	clr_country_flag = PRU_disloyal_movement
