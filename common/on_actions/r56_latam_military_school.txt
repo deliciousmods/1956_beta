@@ -3,32 +3,58 @@ on_actions = {
 		effect = {
 			every_country = {
 				limit = {
-					is_latin_american_country = yes
-					NOT = { has_variable = r56_school_partner }
+					sin_escuela = yes
+					OR = {
+						is_ai = yes
+						NOT = { has_game_rule = { rule = r56_latam_schools option = SIN_ESCUELA } }
+					}
 				}
 				r56_school_initialize = yes
+				r56_school_historical_influence = yes
 			}
 		}
 	}
 
-	# on_monthly runs in country scope. Also covers released countries and old saves.
-	on_monthly = {
+	# Follow later changes by the instructor even at level X.
+	on_daily = {
 		effect = {
 			if = {
-				limit = { is_latin_american_country = yes }
+				limit = { has_variable = r56_school_partner }
+				r56_school_sync_doctrine = yes
+				# Migrate older saves without changing their earned influence.
 				if = {
-					limit = { NOT = { has_variable = r56_school_partner } }
-					r56_school_initialize = yes
+					limit = { NOT = { has_variable = r56_school_combat_days } }
+					r56_school_new_term = yes
 				}
-				else_if = {
-					limit = { check_variable = { r56_school_level < 10 } }
-					subtract_from_variable = { r56_school_months = 1 }
+				# One country-wide sample per day, regardless of overlapping commands.
+				if = {
+					limit = {
+						has_war = yes
+						check_variable = { r56_school_level < 10 }
+						any_army_leader = { check_variable = { num_units_in_combat > 0 } }
+					}
+					add_to_variable = { r56_school_combat_days = 1 }
 					if = {
-						limit = { check_variable = { r56_school_months < 1 } }
+						limit = {
+							check_variable = {
+								var = r56_school_combat_days
+								value = r56_school_days_needed
+								compare = greater_than_or_equals
+							}
+						}
 						add_to_variable = { r56_school_level = 1 }
 						r56_school_new_term = yes
 					}
 				}
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { sin_escuela = yes is_ai = yes }
+				r56_school_initialize = yes
 			}
 		}
 	}

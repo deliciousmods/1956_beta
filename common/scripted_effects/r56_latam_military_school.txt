@@ -37,6 +37,44 @@ r56_school_initialize = {
 	}
 }
 
+# Starting estimates for the ten independent South American armies in 1936.
+# Weight officer education, continuity of missions and competing traditions.
+# Apply only on historical startup. Later adoptions always begin at I.
+r56_school_historical_influence = {
+	if = { # Prussian organization and officer training across the army.
+		limit = { original_tag = CHL }
+		set_variable = { r56_school_level = 9 }
+	}
+	else_if = { # Sustained French missions in the army and staff colleges.
+		limit = { OR = { original_tag = PRU original_tag = BRA } }
+		set_variable = { r56_school_level = 8 }
+	}
+	else_if = { # German staff model in Argentina, Italian war college in Ecuador.
+		limit = { OR = { original_tag = ARG original_tag = ECU } }
+		set_variable = { r56_school_level = 7 }
+	}
+	else_if = { # French-trained officers alongside domestic traditions.
+		limit = { OR = { original_tag = PAR original_tag = URG } }
+		set_variable = { r56_school_level = 6 }
+	}
+	else_if = { # German legacy after Kundt and the Chaco War.
+		limit = { original_tag = BOL }
+		set_variable = { r56_school_level = 5 }
+	}
+	else_if = { # Chilean transmission of Prussian methods and a Swiss mission.
+		limit = { original_tag = COL }
+		set_variable = { r56_school_level = 4 }
+	}
+	else_if = { # Limited indirect influence through Chilean instructors.
+		limit = { original_tag = VEN }
+		set_variable = { r56_school_level = 2 }
+	}
+	if = {
+		limit = { check_variable = { r56_school_level > 1 } }
+		r56_school_new_term = yes
+	}
+}
+
 r56_school_reset = {
 	if = {
 		limit = { has_variable = r56_school_partner }
@@ -66,48 +104,108 @@ r56_school_reset = {
 		}
 	}
 	set_variable = { r56_school_level = 1 }
-	r56_school_new_term = yes
 }
 
 r56_school_adopt_GER = {
 	r56_school_reset = yes
 	set_variable = { r56_school_partner = GER }
+	r56_school_start = yes
 	add_dynamic_modifier = { modifier = r56_school_GER }
 }
 
 r56_school_adopt_FRA = {
 	r56_school_reset = yes
 	set_variable = { r56_school_partner = FRA }
+	r56_school_start = yes
 	add_dynamic_modifier = { modifier = r56_school_FRA }
 }
 
 r56_school_adopt_ENG = {
 	r56_school_reset = yes
 	set_variable = { r56_school_partner = ENG }
+	r56_school_start = yes
 	add_dynamic_modifier = { modifier = r56_school_ENG }
 }
 
 r56_school_adopt_USA = {
 	r56_school_reset = yes
 	set_variable = { r56_school_partner = USA }
+	r56_school_start = yes
 	add_dynamic_modifier = { modifier = r56_school_USA }
 }
 
 r56_school_adopt_ITA = {
 	r56_school_reset = yes
 	set_variable = { r56_school_partner = ITA }
+	r56_school_start = yes
 	add_dynamic_modifier = { modifier = r56_school_ITA }
 }
 
 r56_school_adopt_JAP = {
 	r56_school_reset = yes
 	set_variable = { r56_school_partner = JAP }
+	r56_school_start = yes
 	add_dynamic_modifier = { modifier = r56_school_JAP }
+}
+
+# A student copies only the land grand doctrine. Leave subdoctrines and XP alone.
+r56_school_start = {
+	r56_school_new_term = yes
+	r56_school_sync_doctrine = yes
+}
+
+r56_school_sync_doctrine = {
+	if = {
+		limit = {
+			var:r56_school_partner = { has_doctrine = new_mobile_warfare }
+			NOT = { has_doctrine = new_mobile_warfare }
+		}
+		set_grand_doctrine = new_mobile_warfare
+		r56_school_update_training = yes
+	}
+	else_if = {
+		limit = {
+			var:r56_school_partner = { has_doctrine = superior_firepower }
+			NOT = { has_doctrine = superior_firepower }
+		}
+		set_grand_doctrine = superior_firepower
+		r56_school_update_training = yes
+	}
+	else_if = {
+		limit = {
+			var:r56_school_partner = { has_doctrine = grand_battleplan }
+			NOT = { has_doctrine = grand_battleplan }
+		}
+		set_grand_doctrine = grand_battleplan
+		r56_school_update_training = yes
+	}
+	else_if = {
+		limit = {
+			var:r56_school_partner = { has_doctrine = mass_assault }
+			NOT = { has_doctrine = mass_assault }
+		}
+		set_grand_doctrine = mass_assault
+		r56_school_update_training = yes
+	}
+	else_if = {
+		limit = {
+			var:r56_school_partner = { has_doctrine = r56_guerilla_warfare }
+			NOT = { has_doctrine = r56_guerilla_warfare }
+		}
+		set_grand_doctrine = r56_guerilla_warfare
+		r56_school_update_training = yes
+	}
+	# Existing saves with a school but no doctrine modifier.
+	else_if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = r56_school_training } } }
+		r56_school_update_training = yes
+	}
 }
 
 # Recompute from the level so a new school never inherits the old bonuses.
 r56_school_new_term = {
-	set_variable = { r56_school_months = 6 }
+	set_variable = { r56_school_combat_days = 0 }
+	set_variable = { r56_school_days_needed = 60 }
 	set_variable = { r56_school_minor = r56_school_level }
 	multiply_variable = { r56_school_minor = 0.005 }
 	set_variable = { r56_school_major = r56_school_level }
@@ -116,6 +214,40 @@ r56_school_new_term = {
 	multiply_variable = { r56_school_supply = -1 }
 	set_variable = { r56_school_losses = r56_school_major }
 	multiply_variable = { r56_school_losses = -1 }
+	r56_school_update_training = yes
+}
+
+# Keep the national specialty and scale a second bonus with the active doctrine.
+r56_school_update_training = {
+	set_variable = { r56_school_org_loss_when_moving = 0 }
+	set_variable = { r56_school_army_artillery_attack_factor = 0 }
+	set_variable = { r56_school_planning_speed = 0 }
+	set_variable = { r56_school_army_morale_factor = 0 }
+	set_variable = { r56_school_out_of_supply_factor = 0 }
+	if = {
+		limit = { has_doctrine = new_mobile_warfare }
+		set_variable = { r56_school_org_loss_when_moving = r56_school_losses }
+	}
+	else_if = {
+		limit = { has_doctrine = superior_firepower }
+		set_variable = { r56_school_army_artillery_attack_factor = r56_school_major }
+	}
+	else_if = {
+		limit = { has_doctrine = grand_battleplan }
+		set_variable = { r56_school_planning_speed = r56_school_major }
+	}
+	else_if = {
+		limit = { has_doctrine = mass_assault }
+		set_variable = { r56_school_army_morale_factor = r56_school_major }
+	}
+	else_if = {
+		limit = { has_doctrine = r56_guerilla_warfare }
+		set_variable = { r56_school_out_of_supply_factor = r56_school_losses }
+	}
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = r56_school_training } } }
+		add_dynamic_modifier = { modifier = r56_school_training }
+	}
 	force_update_dynamic_modifier = yes
 }
 
